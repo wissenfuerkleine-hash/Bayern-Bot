@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Server Dashboard</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-brand">🤖 Discord Bot</div>
+    <div class="navbar-user">
+      <a href="/dashboard" class="btn btn-secondary" style="padding:0.35rem 0.8rem;font-size:0.8rem;">← Zurück</a>
+      <a href="/auth/logout" class="btn btn-secondary" style="padding:0.35rem 0.8rem;font-size:0.8rem;">Abmelden</a>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div id="loading" class="loading"><div class="spinner"></div> Lade Dashboard...</div>
+    <div id="dash" style="display:none">
+      <div class="dash-layout">
+        <aside class="sidebar">
+          <div class="sidebar-header">
+            <img id="s-icon" class="sidebar-icon">
+            <div id="s-name" class="sidebar-name"></div>
+          </div>
+          <nav class="sidebar-nav">
+            <button class="nav-item active" onclick="showTab('overview')">📊 Übersicht</button>
+            <button class="nav-item" onclick="showTab('config')">⚙️ Einstellungen</button>
+            <button class="nav-item" onclick="showTab('leveling')">⭐ Leveling</button>
+            <button class="nav-item" onclick="showTab('economy')">💰 Economy</button>
+            <button class="nav-item" onclick="showTab('warnings')">⚠️ Verwarnungen</button>
+            <button class="nav-item" onclick="showTab('tickets')">🎫 Tickets</button>
+            <button class="nav-item" onclick="showTab('team')">👥 Team</button>
+            <button class="nav-item" onclick="showTab('dienst')">📋 Dienst</button>
+          </nav>
+        </aside>
+
+        <main>
+          <!-- Overview -->
+          <div id="tab-overview" class="tab-content active">
+            <div class="stats-grid">
+              <div class="stat-card"><div class="stat-value" id="st-members">—</div><div class="stat-label">Mitglieder</div></div>
+              <div class="stat-card"><div class="stat-value" id="st-warns">—</div><div class="stat-label">Verwarnungen</div></div>
+              <div class="stat-card"><div class="stat-value" id="st-tickets">—</div><div class="stat-label">Offene Tickets</div></div>
+              <div class="stat-card"><div class="stat-value" id="st-dienst">—</div><div class="stat-label">Dienst-Nutzer</div></div>
+            </div>
+            <div class="card">
+              <div class="card-title">🏆 Top XP</div>
+              <div id="xp-top"></div>
+            </div>
+            <div class="card">
+              <div class="card-title">💰 Top Coins</div>
+              <div id="coin-top"></div>
+            </div>
+          </div>
+
+          <!-- Config -->
+          <div id="tab-config" class="tab-content">
+            <div class="card">
+              <div class="card-title">⚙️ Server-Einstellungen</div>
+              <form id="config-form">
+                <div class="form-group">
+                  <label class="form-label">📋 Log-Kanal</label>
+                  <select class="form-select" name="log_channel" id="sel-log">
+                    <option value="">— Kein Log-Kanal —</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">👋 Willkommens-Kanal</label>
+                  <select class="form-select" name="welcome_channel" id="sel-welcome">
+                    <option value="">— Kein Welcome —</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">💬 Willkommens-Nachricht <span style="color:var(--text-muted);font-weight:400">({user}, {server}, {count})</span></label>
+                  <input class="form-control" name="welcome_message" id="inp-welcome-msg" placeholder="Willkommen {user} auf {server}!">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">🎫 Ticket-Kategorie</label>
+                  <select class="form-select" name="ticket_category" id="sel-ticket-cat">
+                    <option value="">— Keine Kategorie —</option>
+                  </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Speichern</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Leveling -->
+          <div id="tab-leveling" class="tab-content">
+            <div class="card">
+              <div class="card-title">⭐ XP-Rangliste</div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>#</th><th>Nutzer</th><th>Level</th><th>XP</th></tr></thead>
+                  <tbody id="xp-table"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Economy -->
+          <div id="tab-economy" class="tab-content">
+            <div class="card">
+              <div class="card-title">💰 Coin-Rangliste</div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>#</th><th>Nutzer</th><th>Coins</th></tr></thead>
+                  <tbody id="coin-table"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Warnings -->
+          <div id="tab-warnings" class="tab-content">
+            <div class="card">
+              <div class="card-title">⚠️ Verwarnungen</div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Nutzer</th><th>Moderator</th><th>Grund</th><th>Datum</th></tr></thead>
+                  <tbody id="warn-table"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tickets -->
+          <div id="tab-tickets" class="tab-content">
+            <div class="card">
+              <div class="card-title">🎫 Offene Tickets</div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Kanal</th><th>Nutzer</th><th>Erstellt</th><th>Status</th></tr></thead>
+                  <tbody id="ticket-table"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Team -->
+          <div id="tab-team" class="tab-content">
+            <div id="team-loading" class="loading"><div class="spinner"></div> Lade Team-Daten...</div>
+            <div id="team-content" style="display:none">
+
+              <!-- Stats bar -->
+              <div class="stats-grid" style="margin-bottom:1.25rem">
+                <div class="stat-card"><div class="stat-value" id="tm-count">—</div><div class="stat-label">Teammitglieder</div></div>
+                <div class="stat-card"><div class="stat-value" id="tm-warns">—</div><div class="stat-label">Verwarnungen gesamt</div></div>
+                <div class="stat-card"><div class="stat-value" id="tm-ranks">—</div><div class="stat-label">Rang-Änderungen</div></div>
+                <div class="stat-card"><div class="stat-value" id="tm-hierarchy">—</div><div class="stat-label">Ränge konfiguriert</div></div>
+              </div>
+
+              <!-- Search + filter -->
+              <div class="card">
+                <div class="card-title">👥 Alle Teammitglieder</div>
+                <div style="display:flex;gap:0.75rem;margin-bottom:1rem;flex-wrap:wrap">
+                  <input id="team-search" class="form-control" style="max-width:260px" placeholder="🔍 Nach Name suchen...">
+                  <select id="team-rank-filter" class="form-select" style="max-width:220px">
+                    <option value="">Alle Ränge</option>
+                  </select>
+                  <select id="team-warn-filter" class="form-select" style="max-width:200px">
+                    <option value="">Alle</option>
+                    <option value="warned">Nur mit Verwarnungen</option>
+                    <option value="clean">Ohne Verwarnungen</option>
+                  </select>
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Mitglied</th>
+                        <th>Rang</th>
+                        <th>Beigetreten</th>
+                        <th>Verwarnungen</th>
+                        <th></th>
+                      </tr>
+                    </thead>
+                    <tbody id="team-table"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Warnings detail (expandable per member) -->
+              <div class="card" id="warn-detail-card" style="display:none">
+                <div class="card-title" id="warn-detail-title">⚠️ Verwarnungen</div>
+                <div class="table-wrap">
+                  <table>
+                    <thead><tr><th>#</th><th>Grund</th><th>Moderator</th><th>Datum</th></tr></thead>
+                    <tbody id="warn-detail-table"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Rang-Hierarchie -->
+              <div class="card">
+                <div class="card-title">📊 Rang-Hierarchie</div>
+                <div id="rank-hierarchy"></div>
+              </div>
+
+              <!-- Rang-Log -->
+              <div class="card">
+                <div class="card-title">📋 Rang-Log <span style="font-size:0.8rem;font-weight:400;color:var(--text-muted)">(letzte 50 Aktionen)</span></div>
+                <div style="display:flex;gap:0.75rem;margin-bottom:1rem">
+                  <input id="ranklog-search" class="form-control" style="max-width:260px" placeholder="🔍 Name suchen...">
+                  <select id="ranklog-filter" class="form-select" style="max-width:180px">
+                    <option value="">Alle Aktionen</option>
+                    <option value="aufsteigen">⬆️ Beförderungen</option>
+                    <option value="absteigen">⬇️ Degradierungen</option>
+                    <option value="rang-setzen">🎖️ Rang gesetzt</option>
+                  </select>
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead><tr><th>Aktion</th><th>Mitglied</th><th>Rang-Änderung</th><th>Moderator</th><th>Grund</th><th>Datum</th></tr></thead>
+                    <tbody id="rank-log-table"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dienst -->
+          <div id="tab-dienst" class="tab-content">
+            <div class="card">
+              <div class="card-title">📋 Dienst-Statistiken</div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Nutzer</th><th>Checks</th><th>Aktiv</th><th>Quote</th><th>Seit</th></tr></thead>
+                  <tbody id="dienst-table"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">✅ Gespeichert!</div>
+
+  <script>
+    const guildId = location.pathname.split('/').pop();
+    let guildData = null;
+    let statsData = null;
+    let teamData = null;
+    let teamLoaded = false;
+
+    const actionIcons = { aufsteigen: '⬆️', absteigen: '⬇️', 'rang-setzen': '🎖️' };
+    const actionBadge = { aufsteigen: 'badge-success', absteigen: 'badge-danger', 'rang-setzen': 'badge-info' };
+
+    function showTab(name) {
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.getElementById('tab-' + name)?.classList.add('active');
+      event.currentTarget.classList.add('active');
+      if (name === 'team' && !teamLoaded) loadTeam();
+    }
+
+    function showToast(msg, ok = true) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.borderColor = ok ? 'var(--success)' : 'var(--danger)';
+      t.style.color = ok ? 'var(--success)' : 'var(--danger)';
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 3000);
+    }
+
+    function populateSelect(selId, channels, currentVal, typeFilter) {
+      const sel = document.getElementById(selId);
+      const filtered = typeFilter !== undefined ? channels.filter(c => c.type === typeFilter) : channels;
+      filtered.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c.id;
+        opt.textContent = '#' + c.name;
+        if (c.id === currentVal) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+
+    // ── Team Tab ───────────────────────────────────────────────────────────────
+
+    async function loadTeam() {
+      teamLoaded = true;
+      document.getElementById('team-loading').style.display = 'flex';
+      document.getElementById('team-content').style.display = 'none';
+
+      try {
+        teamData = await fetch(`/dashboard/api/guild/${guildId}/team`).then(r => r.json());
+      } catch {
+        document.getElementById('team-loading').innerHTML = '<p style="color:var(--danger)">❌ Fehler beim Laden der Team-Daten.</p>';
+        return;
+      }
+
+      // Stats bar
+      const totalWarns = teamData.teamMembers.reduce((s, m) => s + m.warnCount, 0);
+      document.getElementById('tm-count').textContent = teamData.teamMembers.length;
+      document.getElementById('tm-warns').textContent = totalWarns;
+      document.getElementById('tm-ranks').textContent = teamData.rankActions.length;
+      document.getElementById('tm-hierarchy').textContent = teamData.hierarchy.length;
+
+      // Populate rank filter
+      const rankFilter = document.getElementById('team-rank-filter');
+      [...teamData.hierarchy].reverse().forEach(r => {
+        const opt = document.createElement('option');
+        opt.value = r.role_name;
+        opt.textContent = r.role_name;
+        rankFilter.appendChild(opt);
+      });
+
+      renderTeamTable();
+      renderRankLog();
+      renderHierarchy();
+
+      document.getElementById('team-loading').style.display = 'none';
+      document.getElementById('team-content').style.display = 'block';
+
+      // Filters
+      document.getElementById('team-search').addEventListener('input', renderTeamTable);
+      document.getElementById('team-rank-filter').addEventListener('change', renderTeamTable);
+      document.getElementById('team-warn-filter').addEventListener('change', renderTeamTable);
+      document.getElementById('ranklog-search').addEventListener('input', renderRankLog);
+      document.getElementById('ranklog-filter').addEventListener('change', renderRankLog);
+    }
+
+    function renderTeamTable() {
+      const search = document.getElementById('team-search').value.toLowerCase();
+      const rankF = document.getElementById('team-rank-filter').value;
+      const warnF = document.getElementById('team-warn-filter').value;
+
+      let members = teamData.teamMembers.filter(m => {
+        if (search && !m.tag.toLowerCase().includes(search)) return false;
+        if (rankF && m.rank !== rankF) return false;
+        if (warnF === 'warned' && m.warnCount === 0) return false;
+        if (warnF === 'clean' && m.warnCount > 0) return false;
+        return true;
+      });
+
+      if (!members.length) {
+        document.getElementById('team-table').innerHTML =
+          '<tr><td colspan="5" style="color:var(--text-muted)">Keine Mitglieder gefunden.</td></tr>';
+        return;
+      }
+
+      document.getElementById('team-table').innerHTML = members.map(m => {
+        const joined = m.joinedAt ? new Date(m.joinedAt).toLocaleDateString('de-DE') : '—';
+        const warnBadge = m.warnCount > 0
+          ? `<span class="badge badge-danger">⚠️ ${m.warnCount}</span>`
+          : `<span class="badge badge-success">✅ 0</span>`;
+        const warnBtn = m.warnCount > 0
+          ? `<button class="btn btn-secondary" style="padding:0.2rem 0.6rem;font-size:0.75rem"
+               onclick="showWarnDetail('${m.id}','${m.tag.replace(/'/g,"\\'")}')">Details</button>`
+          : '';
+        return `<tr>
+          <td style="display:flex;align-items:center;gap:0.6rem;padding:0.65rem 1rem">
+            <img src="${m.avatar}" style="width:28px;height:28px;border-radius:50%">
+            <span style="font-weight:600">${m.tag}</span>
+          </td>
+          <td><span class="badge badge-info">${m.rank}</span></td>
+          <td>${joined}</td>
+          <td>${warnBadge}</td>
+          <td>${warnBtn}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function showWarnDetail(userId, tag) {
+      const member = teamData.teamMembers.find(m => m.id === userId);
+      if (!member || !member.warnings.length) return;
+
+      document.getElementById('warn-detail-title').textContent = `⚠️ Verwarnungen von ${tag}`;
+      document.getElementById('warn-detail-table').innerHTML = member.warnings.map((w, i) => {
+        const date = new Date(w.timestamp).toLocaleDateString('de-DE');
+        return `<tr>
+          <td>${i + 1}</td>
+          <td>${w.reason}</td>
+          <td><code>${w.moderator}</code></td>
+          <td>${date}</td>
+        </tr>`;
+      }).join('');
+
+      const card = document.getElementById('warn-detail-card');
+      card.style.display = 'block';
+      card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function renderRankLog() {
+      const search = document.getElementById('ranklog-search').value.toLowerCase();
+      const filter = document.getElementById('ranklog-filter').value;
+
+      let actions = teamData.rankActions.filter(a => {
+        if (filter && a.action !== filter) return false;
+        if (search && !a.user_tag.toLowerCase().includes(search) && !a.moderator_tag.toLowerCase().includes(search)) return false;
+        return true;
+      });
+
+      if (!actions.length) {
+        document.getElementById('rank-log-table').innerHTML =
+          '<tr><td colspan="6" style="color:var(--text-muted)">Keine Einträge gefunden.</td></tr>';
+        return;
+      }
+
+      document.getElementById('rank-log-table').innerHTML = actions.map(a => {
+        const icon = actionIcons[a.action] || '🔄';
+        const badge = actionBadge[a.action] || 'badge-info';
+        const change = a.old_rank ? `${a.old_rank} → <b>${a.new_rank}</b>` : `<b>${a.new_rank}</b>`;
+        const date = new Date(a.timestamp).toLocaleDateString('de-DE');
+        const reason = a.reason && a.reason !== 'Kein Grund angegeben'
+          ? `<span style="color:var(--text-muted);font-size:0.85rem">${a.reason}</span>` : '—';
+        return `<tr>
+          <td><span class="badge ${badge}">${icon} ${a.action}</span></td>
+          <td style="font-weight:600">${a.user_tag}</td>
+          <td>${change}</td>
+          <td>${a.moderator_tag}</td>
+          <td>${reason}</td>
+          <td>${date}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function renderHierarchy() {
+      document.getElementById('rank-hierarchy').innerHTML = teamData.hierarchy.length
+        ? [...teamData.hierarchy].reverse().map((r, i, arr) => {
+            const memberCount = teamData.teamMembers.filter(m => m.rank === r.role_name).length;
+            return `<div style="padding:0.6rem 0;border-bottom:${i < arr.length-1 ? '1px solid var(--border)' : 'none'};display:flex;align-items:center;gap:0.75rem">
+              <span class="badge badge-info" style="min-width:32px;text-align:center">${r.position}</span>
+              <span style="font-weight:700;flex:1">${r.role_name}</span>
+              <span style="color:var(--text-muted);font-size:0.85rem">👤 ${memberCount} Mitglied${memberCount !== 1 ? 'er' : ''}</span>
+            </div>`;
+          }).join('')
+        : '<p style="color:var(--text-muted)">Noch keine Ränge konfiguriert. Nutze <code>/rang-hierarchie hinzufuegen</code></p>';
+    }
+
+    // ── Main Load ──────────────────────────────────────────────────────────────
+
+    async function load() {
+      try {
+        [guildData, statsData] = await Promise.all([
+          fetch(`/dashboard/api/guild/${guildId}`).then(r => { if (!r.ok) throw new Error(); return r.json(); }),
+          fetch(`/dashboard/api/guild/${guildId}/stats`).then(r => r.json()),
+        ]);
+      } catch {
+        location.href = '/dashboard';
+        return;
+      }
+
+      document.getElementById('s-icon').src = guildData.icon;
+      document.getElementById('s-name').textContent = guildData.name;
+      document.title = guildData.name + ' — Dashboard';
+
+      document.getElementById('st-members').textContent = guildData.memberCount.toLocaleString('de-DE');
+      document.getElementById('st-warns').textContent = statsData.warnings;
+      document.getElementById('st-tickets').textContent = statsData.tickets;
+      document.getElementById('st-dienst').textContent = statsData.dienst.length;
+
+      document.getElementById('xp-top').innerHTML = statsData.xpTop.length
+        ? statsData.xpTop.map((r,i) => `<div style="padding:0.4rem 0;border-bottom:1px solid var(--border)">${['🥇','🥈','🥉'][i]||'#'+(i+1)} <code>${r.user_id}</code> — Level <b>${r.level}</b> | <b>${r.xp}</b> XP</div>`).join('')
+        : '<p style="color:var(--text-muted)">Noch keine Daten</p>';
+
+      document.getElementById('coin-top').innerHTML = statsData.coinTop.length
+        ? statsData.coinTop.map((r,i) => `<div style="padding:0.4rem 0;border-bottom:1px solid var(--border)">${['🥇','🥈','🥉'][i]||'#'+(i+1)} <code>${r.user_id}</code> — <b>${r.coins.toLocaleString('de-DE')} 🪙</b></div>`).join('')
+        : '<p style="color:var(--text-muted)">Noch keine Daten</p>';
+
+      const cfg = guildData.config;
+      const ch = guildData.channels;
+      populateSelect('sel-log', ch, cfg.log_channel, 0);
+      populateSelect('sel-welcome', ch, cfg.welcome_channel, 0);
+      populateSelect('sel-ticket-cat', ch, cfg.ticket_category, 4);
+      document.getElementById('inp-welcome-msg').value = cfg.welcome_message || '';
+
+      document.getElementById('xp-table').innerHTML = statsData.xpTop.length
+        ? statsData.xpTop.map((r,i) => `<tr><td>${i+1}</td><td><code>${r.user_id}</code></td><td>${r.level}</td><td>${r.xp.toLocaleString('de-DE')}</td></tr>`).join('')
+        : '<tr><td colspan="4" style="color:var(--text-muted)">Keine Daten</td></tr>';
+
+      document.getElementById('coin-table').innerHTML = statsData.coinTop.length
+        ? statsData.coinTop.map((r,i) => `<tr><td>${i+1}</td><td><code>${r.user_id}</code></td><td>${r.coins.toLocaleString('de-DE')} 🪙</td></tr>`).join('')
+        : '<tr><td colspan="3" style="color:var(--text-muted)">Keine Daten</td></tr>';
+
+      document.getElementById('dienst-table').innerHTML = statsData.dienst.length
+        ? statsData.dienst.map(d => {
+            const rate = d.checks > 0 ? Math.round(d.active/d.checks*100) : 0;
+            const badge = rate >= 80 ? 'badge-success' : rate >= 50 ? 'badge-warning' : 'badge-danger';
+            const since = d.dienst_seit ? new Date(d.dienst_seit).toLocaleDateString('de-DE') : '—';
+            return `<tr><td><code>${d.user_id}</code></td><td>${d.checks}</td><td>${d.active}</td><td><span class="badge ${badge}">${rate}%</span></td><td>${since}</td></tr>`;
+          }).join('')
+        : '<tr><td colspan="5" style="color:var(--text-muted)">Keine Daten</td></tr>';
+
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('dash').style.display = 'block';
+    }
+
+    document.getElementById('config-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(e.target));
+      const res = await fetch(`/dashboard/api/guild/${guildId}/config`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      showToast(res.ok ? '✅ Einstellungen gespeichert!' : '❌ Fehler beim Speichern.', res.ok);
+    });
+
+    load();
+  </script>
+</body>
+</html>

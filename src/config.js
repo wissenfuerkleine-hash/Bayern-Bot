@@ -1,0 +1,15 @@
+module.exports = {
+  TOKEN: process.env.DISCORD_TOKEN,
+  CLIENT_ID: process.env.DISCORD_CLIENT_ID,
+  CLIENT_SECRET: process.env.DISCORD_CLIENT_SECRET,
+  SESSION_SECRET: process.env.SESSION_SECRET || 'changeme-set-in-railway',
+  DASHBOARD_URL: process.env.DASHBOARD_URL || 'http://localhost:3000',
+  PORT: process.env.PORT || 3000,
+
+  // Dienst-Check
+  DIENST_ROLE_ID: '1515119690219786250',
+  ADMIN_CHANNEL_ID: '1519014718369697902',
+  PING_USER_ID: '1478376025585881119',
+  CHECK_INTERVAL_MS: 30 * 60 * 1000,
+  RESPONSE_TIMEOUT_MS: 5 * 60 * 1000,
+};

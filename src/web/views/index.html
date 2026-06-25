@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Discord Bot — Dashboard</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-brand">🤖 Discord Bot</div>
+  </nav>
+
+  <div class="hero">
+    <h1 class="hero-title">Dein Multifunktions-Bot</h1>
+    <p class="hero-subtitle">
+      Moderation, Leveling, Economy, Tickets, Dienst-Check und vieles mehr —
+      alles über ein übersichtliches Dashboard verwaltbar.
+    </p>
+
+    <div class="hero-features">
+      <span class="feature-badge">🔨 Moderation</span>
+      <span class="feature-badge">⭐ Leveling</span>
+      <span class="feature-badge">💰 Economy</span>
+      <span class="feature-badge">🎫 Tickets</span>
+      <span class="feature-badge">📋 Dienst-Check</span>
+      <span class="feature-badge">🎉 Fun</span>
+      <span class="feature-badge">📊 Logging</span>
+      <span class="feature-badge">👋 Welcome</span>
+    </div>
+
+    <a href="/auth/login" class="btn btn-primary" style="font-size:1rem;padding:0.75rem 2rem;">
+      Mit Discord anmelden
+    </a>
+
+    <p id="error-msg" style="margin-top:1rem;color:#ed4245;display:none;">
+      ❌ Anmeldung fehlgeschlagen. Bitte versuche es erneut.
+    </p>
+  </div>
+
+  <script>
+    if (location.search.includes('error=auth_failed')) {
+      document.getElementById('error-msg').style.display = 'block';
+    }
+  </script>
+</body>
+</html>

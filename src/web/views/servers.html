@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Server auswählen — Dashboard</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-brand">🤖 Discord Bot</div>
+    <div class="navbar-user" id="nav-user"></div>
+  </nav>
+
+  <div class="container">
+    <h1 class="page-title">Server auswählen</h1>
+    <p class="page-sub">Wähle einen Server, um ihn zu konfigurieren.</p>
+    <div id="guild-grid" class="guild-grid">
+      <div class="loading"><div class="spinner"></div> Lade Server...</div>
+    </div>
+  </div>
+
+  <script>
+    async function load() {
+      const [me, guilds] = await Promise.all([
+        fetch('/dashboard/api/me').then(r => r.json()),
+        fetch('/dashboard/api/guilds').then(r => r.json()),
+      ]);
+
+      const avatarUrl = me.avatar
+        ? `https://cdn.discordapp.com/avatars/${me.id}/${me.avatar}.png`
+        : `https://ui-avatars.com/api/?name=${encodeURIComponent(me.username)}&background=5865f2&color=fff`;
+
+      document.getElementById('nav-user').innerHTML = `
+        <img src="${avatarUrl}" class="avatar-sm">
+        <span>${me.username}</span>
+        <a href="/auth/logout" class="btn btn-secondary" style="padding:0.35rem 0.8rem;font-size:0.8rem;">Abmelden</a>
+      `;
+
+      const grid = document.getElementById('guild-grid');
+      if (!guilds.length) {
+        grid.innerHTML = '<p style="color:var(--text-muted)">Keine Server gefunden, auf denen du Admin bist und der Bot aktiv ist.</p>';
+        return;
+      }
+
+      grid.innerHTML = guilds.map(g => `
+        <a href="/dashboard/${g.id}" class="guild-card">
+          <img src="${g.icon}" class="guild-icon" alt="${g.name}">
+          <div class="guild-info">
+            <div class="guild-name">${g.name}</div>
+            <div class="guild-members">👥 ${g.memberCount.toLocaleString('de-DE')} Mitglieder</div>
+          </div>
+        </a>
+      `).join('');
+    }
+
+    load().catch(() => location.href = '/');
+  </script>
+</body>
+</html>
